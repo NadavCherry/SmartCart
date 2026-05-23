@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}עגלה השבועית{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>עגלת הקניות לשבוע</h1>
+  <form method="post" action="{{ url_for('lists.weekly_new') }}">
+    <button class="btn btn-secondary" hx-confirm="להתחיל עגלה חדשה? העגלה הנוכחית תימחק.">התחל עגלה חדשה</button>
+  </form>
+</div>
+
+<section>
+  <h2>מהרשימה הקבועה</h2>
+  <p class="hint">בטל סימון של מוצרים שלא תצטרך השבוע.</p>
+  <table class="products">
+    <thead>
+      <tr>
+        <th class="incl-col">כלול</th>
+        <th>שם המוצר</th>
+        <th>כמות</th>
+        <th>יחידה</th>
+        <th>מותג מועדף</th>
+        <th class="cheap-col">הזול ביותר</th>
+        <th class="actions-col">פעולות</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in permanent_items %}
+        {% include "_weekly_row.html" %}
+      {% else %}
+        <tr><td colspan="7" class="empty">אין מוצרים ברשימה הקבועה עדיין. <a href="{{ url_for('lists.permanent') }}">הוסף שם.</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>פריטים חד-פעמיים השבוע</h2>
+  <table class="products">
+    <thead>
+      <tr>
+        <th class="incl-col">כלול</th>
+        <th>שם המוצר</th>
+        <th>כמות</th>
+        <th>יחידה</th>
+        <th>מותג מועדף</th>
+        <th class="cheap-col">הזול ביותר</th>
+        <th class="actions-col">פעולות</th>
+      </tr>
+    </thead>
+    <tbody id="oneoff-tbody">
+      {% for i in oneoff_items %}
+        {% include "_weekly_row.html" %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="add-row card">
+    <h3>הוסף פריט חד-פעמי</h3>
+    <form hx-post="{{ url_for('lists.weekly_add_oneoff') }}"
+          hx-target="#oneoff-tbody"
+          hx-swap="beforeend"
+          hx-on::after-request="this.reset();">
+      <div class="grid">
+        <label><span>שם</span>
+          <input type="text" name="name_he" required placeholder="לדוגמה: גלידה לשבת">
+        </label>
+        <label><span>כמות</span>
+          <input type="number" name="quantity_value" step="0.01" min="0" value="1" required>
+        </label>
+        <label><span>יחידה</span>
+          <select name="quantity_unit">
+            {% for u in units %}
+              <option value="{{ u.value }}">
+                {{ {'g':'גרם','kg':'ק"ג','ml':'מ"ל','l':'ליטר','units':'יחידות'}[u.value] }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        <label><span>מותג מועדף</span>
+          <input type="text" name="preferred_brand" placeholder="ללא העדפה">
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" name="want_cheapest" value="on">
+          <span>הזול ביותר (V)</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">הוסף לעגלה</button>
+    </form>
+  </div>
+</section>
+
+<div class="page-actions">
+  <a href="{{ url_for('compare.index') }}" class="btn btn-primary btn-large">השווה מחירים בין הרשתות</a>
+</div>
+{% endblock %}

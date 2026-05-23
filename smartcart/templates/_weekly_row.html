@@ -1,0 +1,30 @@
+<tr id="weekly-row-{{ i.id }}" class="{% if not i.included %}excluded{% endif %}">
+  <td class="incl-cell">
+    <input type="checkbox"
+           {% if i.included %}checked{% endif %}
+           hx-post="{{ url_for('lists.weekly_toggle', item_id=i.id) }}"
+           hx-target="#weekly-row-{{ i.id }}"
+           hx-swap="outerHTML">
+  </td>
+  <td>{{ i.product.name_he }}</td>
+  <td>
+    <form hx-post="{{ url_for('lists.weekly_set_quantity', item_id=i.id) }}"
+          hx-target="#weekly-row-{{ i.id }}"
+          hx-swap="outerHTML"
+          hx-trigger="change from:find input, submit">
+      <input type="number" step="0.01" min="0" name="override_quantity_value"
+             value="{{ '%g' | format(i.effective_quantity) }}"
+             title="שנה את הכמות לשבוע הזה">
+    </form>
+  </td>
+  <td>{{ {'g':'גרם','kg':'ק"ג','ml':'מ"ל','l':'ליטר','units':'יחידות'}[i.product.quantity_unit.value] }}</td>
+  <td>{{ i.product.preferred_brand or '—' }}</td>
+  <td class="cheap-cell">{% if i.product.want_cheapest %}<span class="vmark-display">V</span>{% endif %}</td>
+  <td class="actions">
+    <button type="button" class="btn btn-delete"
+            hx-post="{{ url_for('lists.weekly_delete_item', item_id=i.id) }}"
+            hx-target="#weekly-row-{{ i.id }}"
+            hx-swap="outerHTML"
+            hx-confirm="להסיר את {{ i.product.name_he }} מהעגלה?">הסר</button>
+  </td>
+</tr>

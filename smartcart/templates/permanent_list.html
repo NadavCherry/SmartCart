@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}רשימה קבועה{% endblock %}
+
+{% block content %}
+<h1>רשימת קניות קבועה</h1>
+<p class="hint">המוצרים שתמיד תרצה לקנות. כל שבוע העגלה תתחיל מהרשימה הזו.</p>
+
+<table class="products">
+  <thead>
+    <tr>
+      <th>שם המוצר</th>
+      <th>כמות</th>
+      <th>יחידה</th>
+      <th>מותג מועדף</th>
+      <th class="cheap-col">הזול ביותר</th>
+      <th class="actions-col">פעולות</th>
+    </tr>
+  </thead>
+  <tbody id="products-tbody">
+    {% for p in products %}
+      {% include "_product_row.html" %}
+    {% else %}
+      <tr id="empty-row"><td colspan="6" class="empty">עדיין אין מוצרים. הוסף את הראשון למטה.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<section class="add-row card">
+  <h2>הוסף מוצר</h2>
+  <form hx-post="{{ url_for('lists.permanent_create') }}"
+        hx-target="#products-tbody"
+        hx-swap="beforeend"
+        hx-on::after-request="this.reset(); document.getElementById('empty-row')?.remove();">
+    <div class="grid">
+      <label>
+        <span>שם</span>
+        <input type="text" name="name_he" placeholder="לדוגמה: חלב 3%" required>
+      </label>
+      <label>
+        <span>כמות</span>
+        <input type="number" name="quantity_value" step="0.01" min="0" value="1" required>
+      </label>
+      <label>
+        <span>יחידה</span>
+        <select name="quantity_unit">
+          {% for u in units %}
+            <option value="{{ u.value }}">
+              {{ {'g':'גרם','kg':'ק"ג','ml':'מ"ל','l':'ליטר','units':'יחידות'}[u.value] }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>מותג מועדף</span>
+        <input type="text" name="preferred_brand" placeholder="לדוגמה: תנובה">
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="want_cheapest" value="on">
+        <span>הזול ביותר (V)</span>
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">הוסף לרשימה</button>
+  </form>
+</section>
+{% endblock %}

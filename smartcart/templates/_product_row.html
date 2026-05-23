@@ -1,0 +1,32 @@
+<tr id="product-row-{{ p.id }}">
+  <form hx-post="{{ url_for('lists.permanent_update', product_id=p.id) }}"
+        hx-target="#product-row-{{ p.id }}"
+        hx-swap="outerHTML">
+    <td><input type="text" name="name_he" value="{{ p.name_he }}" required></td>
+    <td><input type="number" name="quantity_value" step="0.01" min="0" value="{{ p.quantity_value }}" required></td>
+    <td>
+      <select name="quantity_unit">
+        {% for u in units %}
+          <option value="{{ u.value }}" {% if u == p.quantity_unit %}selected{% endif %}>
+            {{ {'g':'גרם','kg':'ק"ג','ml':'מ"ל','l':'ליטר','units':'יחידות'}[u.value] }}
+          </option>
+        {% endfor %}
+      </select>
+    </td>
+    <td><input type="text" name="preferred_brand" value="{{ p.preferred_brand or '' }}" placeholder="ללא העדפה"></td>
+    <td class="cheap-cell">
+      <label class="vmark">
+        <input type="checkbox" name="want_cheapest" value="on" {% if p.want_cheapest %}checked{% endif %}>
+        <span>V</span>
+      </label>
+    </td>
+    <td class="actions">
+      <button type="submit" class="btn btn-save">שמור</button>
+      <button type="button" class="btn btn-delete"
+              hx-post="{{ url_for('lists.permanent_delete', product_id=p.id) }}"
+              hx-target="#product-row-{{ p.id }}"
+              hx-swap="outerHTML"
+              hx-confirm="למחוק את {{ p.name_he }}?">מחק</button>
+    </td>
+  </form>
+</tr>

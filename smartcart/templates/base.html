@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartCart{% endblock %} – סמארטקארט</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛒 סמארטקארט</div>
+    <nav class="nav">
+      <a href="{{ url_for('lists.permanent') }}"
+         class="{% if request.endpoint == 'lists.permanent' %}active{% endif %}">רשימה קבועה</a>
+      <a href="{{ url_for('lists.weekly') }}"
+         class="{% if request.endpoint == 'lists.weekly' %}active{% endif %}">עגלה השבועית</a>
+      <a href="{{ url_for('compare.index') }}"
+         class="{% if request.endpoint == 'compare.index' %}active{% endif %}">השוואת מחירים</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
